@@ -1,0 +1,141 @@
+import { NgFor, NgIf } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ToastrItem, ToastrType } from './toastr.models.js';
+import { ToastrService } from './toastr.service.js';
+
+@Component({
+  selector: 'toastr-outlet',
+  standalone: true,
+  imports: [NgFor, NgIf],
+  template: `
+    <section class="toastr-stack" aria-live="polite" aria-atomic="true">
+      <article
+        *ngFor="let toast of service.toasts(); trackBy: trackById"
+        class="toastr-toast"
+        [attr.data-type]="toast.type"
+        role="status"
+      >
+        <div class="toastr-main">
+          <strong *ngIf="toast.title" class="toastr-title">{{ toast.title }}</strong>
+          <p class="toastr-message">{{ toast.message }}</p>
+        </div>
+
+        <button
+          *ngIf="toast.dismissible"
+          class="toastr-close"
+          type="button"
+          (click)="service.dismiss(toast.id)"
+          [attr.aria-label]="'Dismiss ' + typeLabel(toast) + ' notification'"
+        >
+          &times;
+        </button>
+      </article>
+    </section>
+  `,
+  styles: [
+    `
+      .toastr-stack {
+        position: fixed;
+        z-index: 10000;
+        top: 1rem;
+        right: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        width: min(92vw, 360px);
+      }
+
+      .toastr-toast {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border-radius: 0.9rem;
+        border: 1px solid transparent;
+        padding: 0.8rem 0.9rem;
+        box-shadow: 0 8px 28px rgba(11, 15, 25, 0.15);
+        animation: toastr-slide 180ms ease-out;
+        background: #ffffff;
+      }
+
+      .toastr-toast[data-type='success'] {
+        border-color: #1f9d55;
+      }
+
+      .toastr-toast[data-type='error'] {
+        border-color: #d94141;
+      }
+
+      .toastr-toast[data-type='warning'] {
+        border-color: #c4811a;
+      }
+
+      .toastr-toast[data-type='info'] {
+        border-color: #1f6feb;
+      }
+
+      .toastr-main {
+        display: grid;
+        gap: 0.25rem;
+      }
+
+      .toastr-title {
+        font-size: 0.95rem;
+        line-height: 1.2;
+      }
+
+      .toastr-message {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.3;
+      }
+
+      .toastr-close {
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font-size: 1.05rem;
+        line-height: 1;
+        color: inherit;
+        opacity: 0.7;
+      }
+
+      .toastr-close:hover {
+        opacity: 1;
+      }
+
+      @keyframes toastr-slide {
+        from {
+          transform: translateY(-10px);
+          opacity: 0;
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .toastr-stack {
+          top: 0.75rem;
+          right: 0.75rem;
+          left: 0.75rem;
+          width: auto;
+        }
+      }
+    `
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class ToastrOutletComponent {
+  protected readonly service = inject(ToastrService);
+
+  protected trackById(_index: number, toast: ToastrItem): string {
+    return toast.id;
+  }
+
+  protected typeLabel(toast: ToastrItem): ToastrType {
+    return toast.type;
+  }
+}
